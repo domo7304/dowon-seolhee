@@ -1,0 +1,112 @@
+/**
+ * 이도원 ♥ 김설희 모바일 청첩장 설정 (nature-green 템플릿 기반)
+ *
+ * 이미지는 아래 폴더에 순번 파일명으로 넣으면 자동 감지됩니다.
+ *   images/hero/1.jpg      - 메인 사진 (현재: 커플 일러스트 임시 사용)
+ *   images/story/1.jpg ... - 스토리 사진 (sections.story 가 true 일 때만 표시)
+ *   images/gallery/1.jpg ... - 갤러리 사진 (사진이 없으면 섹션 자동 숨김)
+ *   images/location/1.jpg  - 약도
+ *   images/location/parking.jpg - 주차장 안내도
+ *   images/og/1.jpg        - 카카오톡 공유 썸네일 (index.html 의 og 태그도 함께 확인)
+ */
+
+const CONFIG = {
+  // ── 초대장 열기 ──
+  useCurtain: true,
+
+  // ── 섹션 표시 여부 ──
+  sections: {
+    story: false,     // 우리의 이야기
+    accounts: false   // 마음 전하실 곳 (계좌번호)
+  },
+
+  // ── 메인 (히어로) ──
+  groom: {
+    name: "이도원",
+    shortName: "도원",
+    relation: "장남",
+    nameEn: "Dowon",
+    father: "이강복",
+    mother: "손희상",
+    fatherDeceased: false,
+    motherDeceased: false
+  },
+
+  bride: {
+    name: "김설희",
+    shortName: "설희",
+    relation: "장녀",
+    nameEn: "Seolhee",
+    father: "김현욱",
+    mother: "이미우",
+    fatherDeceased: false,
+    motherDeceased: false
+  },
+
+  wedding: {
+    date: "2027-03-21",
+    time: "11:30",
+    venue: "수원 WI컨벤션",
+    hall: "I홀",
+    address: "경기도 수원시 팔달구 월드컵로 310 (수원월드컵경기장)",
+    tel: "",
+    mapLinks: {
+      kakao: "https://map.kakao.com/link/search/WI%EC%BB%A8%EB%B2%A4%EC%85%98",
+      naver: "https://map.naver.com/p/search/WI%EC%BB%A8%EB%B2%A4%EC%85%98"
+    }
+  },
+
+  // ── 인사말 ──
+  greeting: {
+    title: "소중한 분들을 초대합니다",
+    content: "어느 봄날,\n같은 병원에서 태어난 작은 우연은\n시간을 건너 같은 캠퍼스에서의\n인연으로 이어졌습니다.\n\n함께한 지 5년,\n수많은 우연 가운데\n서로를 알아본 두 사람이\n이제 서로의 곁에 머물기로 약속했습니다.\n\n그 약속이 영원이 되는 날,\n저희의 증인이 되어주세요."
+  },
+
+  // ── 우리의 이야기 (sections.story 가 false 이면 숨김) ──
+  story: {
+    title: "우리의 이야기",
+    content: ""
+  },
+
+  // ── 오시는 길: 교통 · 주차 안내 ──
+  transport: [
+    {
+      title: "버스",
+      items: [
+        "수원월드컵경기장, 동성중학교 정류장 하차",
+        "서울역 8800 / 강남역 3007 / 사당역 7000, 7001",
+        "수원역 13-4 / 수원시청역 99-2 / 수원버스터미널 80"
+      ]
+    },
+    {
+      title: "지하철 · 셔틀버스",
+      items: [
+        "수원시청역 9번 출구 앞, 정시 기준 약 20분 간격 운행"
+      ]
+    },
+    {
+      title: "주차 안내",
+      items: [
+        "명칭 검색 : WI컨벤션 (수원월드컵경기장)",
+        "주소 검색 : 경기도 수원시 팔달구 월드컵로 310",
+        "I홀과 가장 가까운 주차장은 P4입니다. (주차 후 계단 이용)",
+        "P4 만차 시 P3, 이후 P7~P12 주차장을 이용해 주세요. (P7~P12는 도보 5~8분)",
+        "무료 주차는 2시간입니다.",
+        "P6는 혼주 전용 주차장으로 일반 하객은 주차할 수 없습니다."
+      ],
+      image: "images/location/parking.jpg"
+    }
+  ],
+
+  // ── 마음 전하실 곳 (sections.accounts 가 false 이면 숨김) ──
+  accounts: {
+    groom: [],
+    bride: []
+  },
+
+  // ── 링크 공유 시 나타나는 문구 (카카오톡 미리보기는 index.html 의 og 태그를 따름) ──
+  meta: {
+    title: "이도원 ♥ 김설희 결혼합니다",
+    description: "2027년 3월 21일 일요일 오전 11시 30분, 수원 WI컨벤션 I홀"
+  }
+};
