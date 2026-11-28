@@ -901,70 +901,147 @@
 
   /* ═══════════════════════════════════════════
      Background Music
-     - 기본: 재생. 브라우저가 터치 전 자동재생을 막으면 첫 터치(= '초대장 열기')에서 시작
+     - 음원 방식 2가지 (config.bgm)
+       · youtubeId: 공식 유튜브 영상을 1x1 숨김 플레이어로 재생 (음원 파일을 직접 올리지 않음)
+       · src: mp3 등 음원 파일
+     - 브라우저는 사용자 터치 전 소리 재생을 막으므로, 첫 터치(= '초대장 열기')에서 재생 시작
      - 음소거 버튼: 재생 ↔ 정지 토글 (사용자가 끈 경우 다시 켜기 전까지 재생하지 않음)
      - 다른 앱/탭으로 나가면 일시정지, 돌아오면 이어서 재생
      ═══════════════════════════════════════════ */
 
+  function bgmVolume(cfg) {
+    return typeof cfg.volume === 'number' ? cfg.volume : 0.5;
+  }
+
+  // mp3 등 <audio> 로 재생
+  function createAudioBgm(cfg, onChange) {
+    const audio = $('#bgm');
+    audio.src = cfg.src;
+    audio.volume = bgmVolume(cfg); // iOS 는 무시(항상 1)
+    audio.addEventListener('play', onChange);
+    audio.addEventListener('pause', onChange);
+    return {
+      isPlaying: () => !audio.paused,
+      play: () => { audio.play().catch(() => {}); },
+      pause: () => audio.pause()
+    };
+  }
+
+  // 공식 유튜브 영상을 숨긴 플레이어로 재생 (YouTube IFrame API)
+  function createYoutubeBgm(cfg, onChange, onFail) {
+    const volume = Math.round(bgmVolume(cfg) * 100);
+    let player = null;
+    let ready = false;
+    let playing = false;
+    let wantPlay = false;
+
+    const start = () => {
+      try {
+        player.unMute();
+        player.setVolume(volume);
+        player.playVideo();
+      } catch (e) { /* 플레이어 준비 전 */ }
+    };
+
+    const create = () => {
+      player = new window.YT.Player('bgmYoutube', {
+        width: 1,
+        height: 1,
+        videoId: cfg.youtubeId,
+        playerVars: {
+          autoplay: 0, controls: 0, disablekb: 1, fs: 0, rel: 0,
+          playsinline: 1, loop: 1, playlist: cfg.youtubeId
+        },
+        events: {
+          onReady: () => { ready = true; if (wantPlay) start(); },
+          onStateChange: (e) => {
+            const S = window.YT.PlayerState;
+            playing = e.data === S.PLAYING || e.data === S.BUFFERING;
+            onChange();
+          },
+          onError: onFail
+        }
+      });
+    };
+
+    if (window.YT && window.YT.Player) {
+      create();
+    } else {
+      const prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = () => { if (prev) prev(); create(); };
+      const tag = document.createElement('script');
+      tag.src = 'https://www.youtube.com/iframe_api';
+      tag.async = true;
+      tag.onerror = onFail;
+      document.head.appendChild(tag);
+    }
+
+    return {
+      isPlaying: () => playing,
+      play: () => { wantPlay = true; if (ready) start(); },
+      pause: () => { wantPlay = false; if (ready) player.pauseVideo(); }
+    };
+  }
+
   function initBgm() {
     const cfg = CONFIG.bgm;
-    const audio = $('#bgm');
     const btn = $('#bgmToggle');
-    if (!cfg || !cfg.src || !audio || !btn) return;
-
-    audio.src = cfg.src;
-    audio.volume = typeof cfg.volume === 'number' ? cfg.volume : 0.5; // iOS 는 무시(항상 1)
-    btn.hidden = false;
+    if (!cfg || !btn || !(cfg.youtubeId || cfg.src)) return;
 
     let userMuted = false;
+    let resumeOnVisible = false;
+    let bgm = null;
+
+    const unlockEvents = ['click', 'touchend', 'keydown'];
+    const removeUnlock = () => unlockEvents.forEach((t) => document.removeEventListener(t, unlock, true));
 
     const render = () => {
-      const playing = !audio.paused;
+      const playing = bgm ? bgm.isPlaying() : false;
       btn.classList.toggle('is-playing', playing);
       btn.setAttribute('aria-pressed', String(!playing));
       btn.setAttribute('aria-label', playing ? '배경음악 끄기' : '배경음악 켜기');
+      if (playing) removeUnlock(); // 재생이 시작되면 더 이상 첫 터치를 기다리지 않음
     };
 
-    const play = () => {
-      if (userMuted) return Promise.resolve();
-      return audio.play().catch(() => {}); // 자동재생 차단 시 조용히 실패 → 첫 터치에서 재시도
+    const fail = () => { // 영상 재생 불가(임베드 금지·삭제 등) → 버튼 숨김
+      removeUnlock();
+      btn.hidden = true;
     };
 
-    // 첫 사용자 동작에서 재생 (자동재생이 막힌 경우)
-    const unlockEvents = ['click', 'touchend', 'keydown'];
-    const unlock = (e) => {
+    bgm = cfg.youtubeId ? createYoutubeBgm(cfg, render, fail) : createAudioBgm(cfg, render);
+    btn.hidden = false;
+
+    // 첫 사용자 동작에서 재생 (브라우저 자동재생 정책)
+    function unlock(e) {
       if (e.target.closest && e.target.closest('#bgmToggle')) return; // 버튼 자체는 토글이 처리
-      if (!audio.paused || userMuted) return removeUnlock();
-      play().then(() => { if (!audio.paused) removeUnlock(); });
-    };
-    const removeUnlock = () => unlockEvents.forEach((t) => document.removeEventListener(t, unlock, true));
+      if (userMuted || bgm.isPlaying()) return;
+      bgm.play();
+    }
     unlockEvents.forEach((t) => document.addEventListener(t, unlock, true));
 
     btn.addEventListener('click', () => {
-      if (audio.paused) {
-        userMuted = false;
-        play();
-      } else {
+      if (bgm.isPlaying()) {
         userMuted = true;
-        audio.pause();
+        bgm.pause();
+      } else {
+        userMuted = false;
+        bgm.play();
       }
     });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden) {
-        if (!audio.paused) { audio.pause(); audio.dataset.resume = '1'; }
-      } else if (audio.dataset.resume) {
-        delete audio.dataset.resume;
-        play();
+        if (bgm.isPlaying()) { bgm.pause(); resumeOnVisible = true; }
+      } else if (resumeOnVisible) {
+        resumeOnVisible = false;
+        if (!userMuted) bgm.play();
       }
     });
 
-    audio.addEventListener('play', render);
-    audio.addEventListener('pause', render);
     render();
 
-    // 커튼이 없으면 바로 자동재생 시도 (데스크톱 등 허용되는 환경)
-    if (CONFIG.useCurtain === false) play();
+    // 커튼이 없으면 바로 재생 시도 (자동재생이 허용되는 환경)
+    if (CONFIG.useCurtain === false) bgm.play();
   }
 
   /* ═══════════════════════════════════════════

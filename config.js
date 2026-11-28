@@ -17,7 +17,8 @@ const CONFIG = {
   // ── 배경음악 (src 를 비우면 음악·버튼 모두 숨김) ──
   // 브라우저 정책상 사용자 터치 전 자동재생이 막히므로, '초대장 열기' 터치 시 재생 시작
   bgm: {
-    src: "",   // 비어 있으면 음악·음소거 버튼 모두 숨김 (예: "audio/bgm.mp3")
+    youtubeId: "9G5W_Pl7Ydk", // Ed Sheeran - One Life (Official Audio), 공식 채널 영상을 숨긴 플레이어로 재생
+    src: "",   // youtubeId 대신 음원 파일을 쓸 때 (예: "audio/bgm.mp3"). 둘 다 비면 음악·버튼 숨김
     volume: 0.5
   },
 
