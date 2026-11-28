@@ -137,7 +137,7 @@
       return;
     }
 
-    namesEl.textContent = `${CONFIG.groom.name}  &  ${CONFIG.bride.name}`;
+    namesEl.textContent = `${CONFIG.bride.name}  &  ${CONFIG.groom.name}`;
 
     btn.addEventListener('click', () => {
       curtain.classList.add('is-open');
@@ -293,7 +293,7 @@
 
   function initHero() {
     $('#heroPhoto').src = 'images/hero/1.jpg';
-    $('#heroNames').textContent = `${CONFIG.groom.name}  ·  ${CONFIG.bride.name}`;
+    $('#heroNames').textContent = `${CONFIG.bride.name}  ·  ${CONFIG.groom.name}`;
     $('#heroDate').textContent = formatDate(CONFIG.wedding.date, CONFIG.wedding.time);
     $('#heroVenue').textContent = [CONFIG.wedding.venue, CONFIG.wedding.hall].filter(Boolean).join(' ');
   }
@@ -673,6 +673,7 @@
     const s = CONFIG.sections || {};
     if (s.story === false) $('#story').style.display = 'none';
     if (s.accounts === false) $('#account').style.display = 'none';
+    if (s.contacts === false) $('#contact').style.display = 'none';
   }
 
   // 숨겨진 섹션 때문에 장식 구분선이 연달아 나오거나 맨 끝에 남지 않도록 정리
@@ -707,7 +708,9 @@
 
   function renderAccounts(accounts, containerId) {
     const container = $(`#${containerId}`);
-    accounts.forEach((acc) => {
+    // 은행·계좌번호가 채워진 계좌만 표시
+    const filled = (accounts || []).filter((acc) => acc && acc.bank && acc.number);
+    filled.forEach((acc) => {
       const item = document.createElement('div');
       item.className = 'account-item';
       item.innerHTML = `
@@ -724,6 +727,7 @@
       `;
       container.appendChild(item);
     });
+    return filled.length;
   }
 
   function initAccordion(triggerId, panelId) {
@@ -743,8 +747,13 @@
   }
 
   function initAccounts() {
-    renderAccounts(CONFIG.accounts.groom, 'groomAccountList');
-    renderAccounts(CONFIG.accounts.bride, 'brideAccountList');
+    const groomCount = renderAccounts(CONFIG.accounts.groom, 'groomAccountList');
+    const brideCount = renderAccounts(CONFIG.accounts.bride, 'brideAccountList');
+
+    // 채워진 계좌가 없는 쪽은 칸을, 양쪽 모두 없으면 섹션 전체를 숨김
+    if (!groomCount) $('#groomAccordion').closest('.accordion').style.display = 'none';
+    if (!brideCount) $('#brideAccordion').closest('.accordion').style.display = 'none';
+    if (!groomCount && !brideCount) $('#account').style.display = 'none';
 
     initAccordion('groomAccordion', 'groomAccordionPanel');
     initAccordion('brideAccordion', 'brideAccordionPanel');
@@ -756,6 +765,58 @@
       const text = btn.dataset.account;
       copyToClipboard(text, '계좌번호가 복사되었습니다');
     });
+  }
+
+  /* ═══════════════════════════════════════════
+     Contact Section (연락하실 곳)
+     ═══════════════════════════════════════════ */
+
+  function renderContacts(contacts, containerId) {
+    const container = $(`#${containerId}`);
+    // 전화번호가 채워진 사람만 표시
+    const filled = (contacts || []).filter((c) => c && c.phone);
+    filled.forEach((c) => {
+      const tel = String(c.phone).replace(/[^0-9+]/g, '');
+      const who = `${c.role} ${c.name || ''}`.trim();
+      const item = document.createElement('div');
+      item.className = 'account-item contact-item';
+      item.innerHTML = `
+        <div class="account-item__info">
+          <div class="account-item__role">${c.role}</div>
+          <div class="account-item__detail">
+            <span class="account-item__name">${c.name || ''}</span>
+            ${c.phone}
+          </div>
+        </div>
+        <div class="contact-item__actions">
+          <a class="contact-item__btn" href="tel:${tel}" aria-label="${who}에게 전화하기">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+          </a>
+          <a class="contact-item__btn" href="sms:${tel}" aria-label="${who}에게 문자 보내기">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H8l-4 4V6a2 2 0 0 1 2-2z"/></svg>
+          </a>
+        </div>
+      `;
+      container.appendChild(item);
+    });
+    return filled.length;
+  }
+
+  function initContacts() {
+    if (!CONFIG.contacts) {
+      $('#contact').style.display = 'none';
+      return;
+    }
+    const groomCount = renderContacts(CONFIG.contacts.groom, 'groomContactList');
+    const brideCount = renderContacts(CONFIG.contacts.bride, 'brideContactList');
+
+    // 채워진 연락처가 없는 쪽은 칸을, 양쪽 모두 없으면 섹션 전체를 숨김
+    if (!groomCount) $('#groomContactAccordion').closest('.accordion').style.display = 'none';
+    if (!brideCount) $('#brideContactAccordion').closest('.accordion').style.display = 'none';
+    if (!groomCount && !brideCount) $('#contact').style.display = 'none';
+
+    initAccordion('groomContactAccordion', 'groomContactPanel');
+    initAccordion('brideContactAccordion', 'brideContactPanel');
   }
 
   /* ═══════════════════════════════════════════
@@ -826,10 +887,173 @@
   }
 
   /* ═══════════════════════════════════════════
+     Background Music
+     - 기본: 재생. 브라우저가 터치 전 자동재생을 막으면 첫 터치(= '초대장 열기')에서 시작
+     - 음소거 버튼: 재생 ↔ 정지 토글 (사용자가 끈 경우 다시 켜기 전까지 재생하지 않음)
+     - 다른 앱/탭으로 나가면 일시정지, 돌아오면 이어서 재생
+     ═══════════════════════════════════════════ */
+
+  function initBgm() {
+    const cfg = CONFIG.bgm;
+    const audio = $('#bgm');
+    const btn = $('#bgmToggle');
+    if (!cfg || !cfg.src || !audio || !btn) return;
+
+    audio.src = cfg.src;
+    audio.volume = typeof cfg.volume === 'number' ? cfg.volume : 0.5; // iOS 는 무시(항상 1)
+    btn.hidden = false;
+
+    let userMuted = false;
+
+    const render = () => {
+      const playing = !audio.paused;
+      btn.classList.toggle('is-playing', playing);
+      btn.setAttribute('aria-pressed', String(!playing));
+      btn.setAttribute('aria-label', playing ? '배경음악 끄기' : '배경음악 켜기');
+    };
+
+    const play = () => {
+      if (userMuted) return Promise.resolve();
+      return audio.play().catch(() => {}); // 자동재생 차단 시 조용히 실패 → 첫 터치에서 재시도
+    };
+
+    // 첫 사용자 동작에서 재생 (자동재생이 막힌 경우)
+    const unlockEvents = ['click', 'touchend', 'keydown'];
+    const unlock = (e) => {
+      if (e.target.closest && e.target.closest('#bgmToggle')) return; // 버튼 자체는 토글이 처리
+      if (!audio.paused || userMuted) return removeUnlock();
+      play().then(() => { if (!audio.paused) removeUnlock(); });
+    };
+    const removeUnlock = () => unlockEvents.forEach((t) => document.removeEventListener(t, unlock, true));
+    unlockEvents.forEach((t) => document.addEventListener(t, unlock, true));
+
+    btn.addEventListener('click', () => {
+      if (audio.paused) {
+        userMuted = false;
+        play();
+      } else {
+        userMuted = true;
+        audio.pause();
+      }
+    });
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) {
+        if (!audio.paused) { audio.pause(); audio.dataset.resume = '1'; }
+      } else if (audio.dataset.resume) {
+        delete audio.dataset.resume;
+        play();
+      }
+    });
+
+    audio.addEventListener('play', render);
+    audio.addEventListener('pause', render);
+    render();
+
+    // 커튼이 없으면 바로 자동재생 시도 (데스크톱 등 허용되는 환경)
+    if (CONFIG.useCurtain === false) play();
+  }
+
+  /* ═══════════════════════════════════════════
+     Image Protection (초상권 보호)
+     - 웹페이지에서 스크린샷 자체를 막는 표준 API 는 없음 → 확대·저장 차단 + 캡처 '방해'
+     - 확대: 모바일 핀치/더블탭, PC Ctrl+휠·Ctrl +/-/0 차단
+       (브라우저 메뉴의 확대 버튼은 막을 수 없으므로, 확대 상태가 감지되면 사진을 가림)
+     - 저장: 우클릭·길게 누르기·드래그 차단
+     - 캡처 방해(PC): 창 포커스 이탈 / Win·Cmd 키 / PrintScreen 시 사진을 흐리게 가림,
+       PrintScreen 후 클립보드 비우기, 인쇄 차단
+     ═══════════════════════════════════════════ */
+
+  function initImageProtection() {
+    const body = document.body;
+    const shieldReasons = new Set();
+    const setShield = (reason, on) => {
+      if (on) shieldReasons.add(reason); else shieldReasons.delete(reason);
+      body.classList.toggle('is-shielded', shieldReasons.size > 0);
+    };
+
+    // ── 확대 차단 (모바일) ──
+    // iOS Safari 는 viewport 의 user-scalable=no 를 무시하므로 제스처 이벤트를 직접 막음
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((type) => {
+      document.addEventListener(type, (e) => e.preventDefault(), { passive: false });
+    });
+    document.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 1) e.preventDefault();
+    }, { passive: false });
+    // 더블탭 확대는 CSS touch-action 으로 차단 (JS 로 막으면 빠른 연속 탭 클릭이 씹힘)
+
+    // ── 확대 차단 (PC) ──
+    window.addEventListener('wheel', (e) => {
+      if (e.ctrlKey || e.metaKey) e.preventDefault(); // Ctrl+휠, 트랙패드 핀치
+    }, { passive: false });
+
+    // ── 확대 상태 감지 시 사진 가림 (차단을 우회한 경우 대비) ──
+    const finePointer = window.matchMedia('(pointer: fine)').matches;
+    const checkZoom = () => {
+      const vv = window.visualViewport;
+      const pinchZoomed = vv ? vv.scale > 1.05 : false;
+      // PC 브라우저 확대: 창 바깥 폭 / 안쪽 폭 비율로 추정 (스크롤바·테두리 여유 15%)
+      const browserZoomed = finePointer && window.outerWidth > 0 &&
+        window.outerWidth / window.innerWidth > 1.15;
+      setShield('zoom', pinchZoomed || browserZoomed);
+    };
+    if (window.visualViewport) window.visualViewport.addEventListener('resize', checkZoom);
+    window.addEventListener('resize', checkZoom);
+    checkZoom();
+
+    // ── 저장 차단 ──
+    document.addEventListener('contextmenu', (e) => {
+      if (e.target.closest('img, .hero, .gallery, .photo-modal, .location__map, .transport__image')) {
+        e.preventDefault();
+      }
+    });
+    document.addEventListener('dragstart', (e) => {
+      if (e.target.tagName === 'IMG') e.preventDefault();
+    });
+
+    // ── 캡처 방해 (PC) ──
+    const shieldBriefly = (ms = 1500) => {
+      setShield('key', true);
+      clearTimeout(shieldBriefly.timer);
+      shieldBriefly.timer = setTimeout(() => setShield('key', false), ms);
+    };
+
+    window.addEventListener('blur', () => setShield('blur', true));
+    window.addEventListener('focus', () => setShield('blur', false));
+    document.addEventListener('visibilitychange', () => setShield('hidden', document.hidden));
+
+    document.addEventListener('keydown', (e) => {
+      const key = e.key;
+      const mod = e.ctrlKey || e.metaKey;
+      // 확대 단축키
+      if (mod && ['+', '=', '-', '_', '0'].includes(key)) { e.preventDefault(); return; }
+      // 인쇄·저장 단축키
+      if (mod && ['p', 'P', 's', 'S'].includes(key)) { e.preventDefault(); shieldBriefly(); return; }
+      // Win(Win+Shift+S 캡처 도구), Cmd(Cmd+Shift+3/4/5) 를 누르는 순간 미리 가림
+      if (key === 'Meta' || key === 'OS' || (e.metaKey && e.shiftKey)) shieldBriefly(3000);
+      if (key === 'PrintScreen') shieldBriefly(3000);
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'PrintScreen') {
+        shieldBriefly(3000);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText('').catch(() => {});
+        }
+        showToast('사진 보호를 위해 캡처가 제한된 페이지입니다');
+      }
+    });
+
+    window.addEventListener('beforeprint', () => setShield('print', true));
+    window.addEventListener('afterprint', () => setShield('print', false));
+  }
+
+  /* ═══════════════════════════════════════════
      Init
      ═══════════════════════════════════════════ */
 
   async function init() {
+    initImageProtection();
+    initBgm();
     applySectionVisibility();
     setMetaTags();
     initCurtain();
@@ -844,6 +1068,7 @@
     // Init sections that don't depend on image detection
     initPhotoModal();
     initLocation();
+    initContacts();
     initAccounts();
     initFooter();
     initScrollAnimations();

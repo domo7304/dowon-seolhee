@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
   <meta name="format-detection" content="telephone=no">
 
   <!-- Meta / OG tags - 카카오톡은 JS를 실행하지 않으므로 여기 값을 직접 수정 -->
@@ -20,12 +20,26 @@
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@200;300;400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
   <link rel="stylesheet" href="styles.css">
   <script src="config.js"></script>
 </head>
 <body>
+
+  <!-- ═══ Background Music ═══ -->
+  <audio id="bgm" loop preload="auto" playsinline></audio>
+  <button class="bgm-toggle" id="bgmToggle" type="button" aria-label="배경음악 끄기" aria-pressed="false" hidden>
+    <svg class="bgm-toggle__icon bgm-toggle__icon--on" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H3v6h3l5 4V5z"/>
+      <path class="bgm-toggle__wave bgm-toggle__wave--1" d="M15.5 9.5a3.5 3.5 0 0 1 0 5"/>
+      <path class="bgm-toggle__wave bgm-toggle__wave--2" d="M18.5 7a7 7 0 0 1 0 10"/>
+    </svg>
+    <svg class="bgm-toggle__icon bgm-toggle__icon--off" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M11 5 6 9H3v6h3l5 4V5z"/>
+      <path d="m16 9 5 6M21 9l-5 6"/>
+    </svg>
+  </button>
 
   <!-- ═══ Curtain Opening Animation ═══ -->
   <div id="curtain" class="curtain">
@@ -73,8 +87,8 @@
         <h1 class="hero__names animate-item" data-animate="fade-up" id="heroNames"></h1>
         <div class="hero__divider animate-item" data-animate="fade-in">
           <svg width="60" height="20" viewBox="0 0 60 20" fill="none">
-            <path d="M5 10 Q15 2 30 10 Q45 18 55 10" stroke="rgba(255,255,255,0.5)" stroke-width="1" fill="none"/>
-            <path d="M25 8 C28 3 32 3 35 8 C32 6 28 6 25 8z" fill="rgba(255,255,255,0.4)"/>
+            <path d="M5 10 Q15 2 30 10 Q45 18 55 10" stroke="rgba(74,94,59,0.5)" stroke-width="1" fill="none"/>
+            <path d="M25 8 C28 3 32 3 35 8 C32 6 28 6 25 8z" fill="rgba(74,94,59,0.4)"/>
           </svg>
         </div>
         <p class="hero__date animate-item" data-animate="fade-up" id="heroDate"></p>
@@ -225,6 +239,53 @@
       </svg>
     </div>
 
+    <!-- ─── Contact Section (연락하실 곳) ─── -->
+    <section class="section contact" id="contact">
+      <div class="section__inner">
+        <div class="botanical-ornament animate-item" data-animate="fade-in" aria-hidden="true">
+          <svg width="30" height="30" viewBox="0 0 30 30" fill="none">
+            <path d="M15 28 C8 22 3 15 8 8 C13 1 15 8 15 15" stroke="var(--color-sage)" stroke-width="1" fill="var(--color-sage)" fill-opacity="0.15"/>
+            <path d="M15 28 C22 22 27 15 22 8 C17 1 15 8 15 15" stroke="var(--color-sage)" stroke-width="1" fill="var(--color-sage)" fill-opacity="0.15"/>
+          </svg>
+        </div>
+        <h2 class="section__title animate-item" data-animate="fade-up">연락하실 곳</h2>
+        <p class="account__desc animate-item" data-animate="fade-up">축하의 마음을 전화나 문자로 전해 주세요.</p>
+
+        <!-- Groom Contacts -->
+        <div class="accordion animate-item" data-animate="fade-up">
+          <button class="accordion__trigger" id="groomContactAccordion" aria-expanded="false">
+            <span class="accordion__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+            <span>신랑측 연락처</span>
+            <svg class="accordion__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="accordion__panel" id="groomContactPanel">
+            <div class="accordion__panel-inner" id="groomContactList"></div>
+          </div>
+        </div>
+
+        <!-- Bride Contacts -->
+        <div class="accordion animate-item" data-animate="fade-up">
+          <button class="accordion__trigger" id="brideContactAccordion" aria-expanded="false">
+            <span class="accordion__icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+            <span>신부측 연락처</span>
+            <svg class="accordion__arrow" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+          </button>
+          <div class="accordion__panel" id="brideContactPanel">
+            <div class="accordion__panel-inner" id="brideContactList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ─── Leaf Divider ─── -->
+    <div class="leaf-divider leaf-divider--alt" aria-hidden="true">
+      <svg viewBox="0 0 200 20" preserveAspectRatio="none">
+        <line x1="40" y1="10" x2="85" y2="10" stroke="var(--color-sage)" stroke-width="0.5" opacity="0.4"/>
+        <path d="M90 10 C95 4 105 4 110 10 C105 7 95 7 90 10z" fill="var(--color-sage)" opacity="0.4"/>
+        <line x1="115" y1="10" x2="160" y2="10" stroke="var(--color-sage)" stroke-width="0.5" opacity="0.4"/>
+      </svg>
+    </div>
+
     <!-- ─── Account Section (축의금) ─── -->
     <section class="section account" id="account">
       <div class="section__inner">
@@ -235,7 +296,6 @@
           </svg>
         </div>
         <h2 class="section__title animate-item" data-animate="fade-up">마음 전하실 곳</h2>
-        <p class="account__desc animate-item" data-animate="fade-up">축하의 마음을 담아 축의금을 전달해 보세요.</p>
 
         <!-- Groom Accounts -->
         <div class="accordion animate-item" data-animate="fade-up">

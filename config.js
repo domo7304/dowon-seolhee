@@ -14,10 +14,18 @@ const CONFIG = {
   // ── 초대장 열기 ──
   useCurtain: true,
 
+  // ── 배경음악 (src 를 비우면 음악·버튼 모두 숨김) ──
+  // 브라우저 정책상 사용자 터치 전 자동재생이 막히므로, '초대장 열기' 터치 시 재생 시작
+  bgm: {
+    src: "",   // 비어 있으면 음악·음소거 버튼 모두 숨김 (예: "audio/bgm.mp3")
+    volume: 0.5
+  },
+
   // ── 섹션 표시 여부 ──
   sections: {
     story: false,     // 우리의 이야기
-    accounts: false   // 마음 전하실 곳 (계좌번호)
+    contacts: true,   // 연락하실 곳 (전화·문자)
+    accounts: true    // 마음 전하실 곳 (계좌번호)
   },
 
   // ── 메인 (히어로) ──
@@ -87,21 +95,45 @@ const CONFIG = {
     {
       title: "주차 안내",
       items: [
-        "명칭 검색 : WI컨벤션 (수원월드컵경기장)",
-        "주소 검색 : 경기도 수원시 팔달구 월드컵로 310",
         "I홀과 가장 가까운 주차장은 P4입니다. (주차 후 계단 이용)",
         "P4 만차 시 P3, 이후 P7~P12 주차장을 이용해 주세요. (P7~P12는 도보 5~8분)",
-        "무료 주차는 2시간입니다.",
+        "무료 주차는 2시간입니다. (정산 시 웨딩홀 내 키오스크 사용)",
         "P6는 혼주 전용 주차장으로 일반 하객은 주차할 수 없습니다."
       ],
       image: "images/location/parking.jpg"
     }
   ],
 
+  // ── 연락하실 곳 (sections.contacts 가 false 이면 숨김) ──
+  // phone 이 비어 있는 사람은 화면에 나오지 않음
+  // (한쪽이 모두 비면 그 칸이, 양쪽이 모두 비면 섹션 전체가 숨겨짐)
+  contacts: {
+    groom: [
+      { role: "신랑 아버지", name: "이강복", phone: "" },
+      { role: "신랑 어머니", name: "손희상", phone: "" },
+      { role: "신랑", name: "이도원", phone: "" }
+    ],
+    bride: [
+      { role: "신부 아버지", name: "김현욱", phone: "" },
+      { role: "신부 어머니", name: "이미우", phone: "" },
+      { role: "신부", name: "김설희", phone: "" }
+    ]
+  },
+
   // ── 마음 전하실 곳 (sections.accounts 가 false 이면 숨김) ──
+  // name 은 예금주(통장 이름). bank·number 가 비어 있는 계좌는 화면에 나오지 않음
+  // (한쪽이 모두 비면 그 칸이, 양쪽이 모두 비면 섹션 전체가 숨겨짐)
   accounts: {
-    groom: [],
-    bride: []
+    groom: [
+      { role: "신랑 아버지", name: "이강복", bank: "NH농협은행", number: "171683-52-050564" },
+      { role: "신랑 어머니", name: "손희상", bank: "NH농협은행", number: "352-0497-8908-43" },
+      { role: "신랑", name: "이도원", bank: "NH농협은행", number: "352-0443-6533-43" }
+    ],
+    bride: [
+      { role: "신부 아버지", name: "김현욱", bank: "신한은행", number: "110-367-714365" },
+      { role: "신부 어머니", name: "이미우", bank: "하나은행", number: "348-890459-28707" },
+      { role: "신부", name: "김설희", bank: "토스뱅크", number: "1001-6857-9731" }
+    ]
   },
 
   // ── 링크 공유 시 나타나는 문구 (카카오톡 미리보기는 index.html 의 og 태그를 따름) ──
