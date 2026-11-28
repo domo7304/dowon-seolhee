@@ -620,6 +620,11 @@
     renderTransport();
   }
 
+  // 줄마다 마지막 띄어쓰기를 줄바꿈 없는 공백으로 바꿔, 마지막 단어 하나만 다음 줄로 떨어지지 않게 함
+  function keepLastWordTogether(text) {
+    return text.split('\n').map((line) => line.replace(/ (\S+)$/, '\u00A0$1')).join('\n');
+  }
+
   function renderTransport() {
     const container = $('#transport');
     const groups = CONFIG.transport || [];
@@ -643,7 +648,15 @@
       list.className = 'transport__list';
       (group.items || []).forEach((text) => {
         const li = document.createElement('li');
-        li.textContent = text;
+        // 문장 끝의 괄호 설명은 다음 줄로 분리 (예: "… P4입니다. (주차 후 계단 이용)")
+        const m = String(text).match(/^([\s\S]*\S)\s*(\([^()]*\))$/);
+        li.appendChild(document.createTextNode(keepLastWordTogether(m ? m[1] : String(text))));
+        if (m) {
+          const note = document.createElement('span');
+          note.className = 'transport__note';
+          note.textContent = m[2];
+          li.appendChild(note);
+        }
         list.appendChild(li);
       });
       block.appendChild(list);
