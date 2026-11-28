@@ -604,11 +604,12 @@
 
   function initLocation() {
     const w = CONFIG.wedding;
-    $('#locationVenue').textContent = w.venue;
-    $('#locationHall').textContent = w.hall;
+    $('#locationVenue').textContent = [w.venue, w.hall].filter(Boolean).join(' ');
     $('#locationAddress').textContent = w.address;
     $('#locationTel').textContent = w.tel ? `Tel. ${w.tel}` : '';
-    $('#locationMapImg').src = 'images/location/1.jpg';
+    const mapImg = $('#locationMapImg');
+    mapImg.src = 'images/location/1.jpg';
+    mapImg.addEventListener('click', () => openPhotoModal([mapImg.getAttribute('src')], 0));
     $('#kakaoMapBtn').href = w.mapLinks.kakao || '#';
     $('#naverMapBtn').href = w.mapLinks.naver || '#';
 

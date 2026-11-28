@@ -434,10 +434,19 @@ a {
 /* ═══════════════════════════════════════════
    Hero Section
    ═══════════════════════════════════════════ */
+/*
+ * 메인 사진 높이 = 화면 폭 × 1.5 (원본 2:3 비율 → 두 사람이 좌우로 잘리지 않음)
+ *   - 화면이 길면 (화면 높이 - 160px)까지 늘려 빈 공간을 줄이되, 폭 × 1.8 을 넘지 않게 제한
+ *     (그 이상 늘리면 cover 크롭으로 신랑 팔이 잘림)
+ * 메인 영역 높이 = 사진 높이 + 200px
+ *   - 글씨 블록(이름~카운트다운)이 사진 하단(다리 부분)과 겹치고, 카운트다운은 사진 아래로 이어짐
+ *   - 아이폰 Safari(보이는 높이 약 650px)에서는 첫 화면에 사진·이름·날짜, 카운트다운은 살짝 스크롤
+ */
 .hero {
+  --hero-w: 100vw;
+  --hero-photo-h: clamp(calc(var(--hero-w) * 1.5), calc(100vh - 160px), calc(var(--hero-w) * 1.8));
   position: relative;
-  min-height: 100vh;
-  min-height: 100dvh;
+  min-height: calc(var(--hero-photo-h) + 200px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -447,25 +456,38 @@ a {
   background-color: var(--color-forest-dark);
 }
 
+@supports (height: 100svh) {
+  .hero {
+    --hero-photo-h: clamp(calc(var(--hero-w) * 1.5), calc(100svh - 160px), calc(var(--hero-w) * 1.8));
+  }
+}
+
+/* 사진 영역에만 그라데이션(레퍼런스와 같은 흐름) → 사진 끝에서 배경색(forest-dark)과 같은 색으로 이어짐 */
 .hero__overlay {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: calc(var(--hero-photo-h) + 2px); /* 사진 하단 경계(서브픽셀) 비침 방지 */
   background: linear-gradient(
     to bottom,
     transparent 0%,
-    transparent 38%,
-    rgba(58, 75, 46, 0.45) 52%,
-    rgba(58, 75, 46, 0.75) 68%,
-    rgba(58, 75, 46, 0.92) 100%
+    transparent 45%,
+    rgba(58, 75, 46, 0.2) 57%,
+    rgba(58, 75, 46, 0.5) 70%,
+    rgba(58, 75, 46, 0.78) 82%,
+    rgba(58, 75, 46, 0.94) 92%,
+    rgb(58, 75, 46) 100%
   );
   z-index: 1;
 }
 
 .hero__photo {
   position: absolute;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: var(--hero-photo-h);
   object-fit: cover;
   object-position: 55% 30%;
 }
@@ -507,7 +529,7 @@ a {
 .hero__date,
 .hero__venue {
   font-family: var(--font-sans);
-  font-size: 0.8125rem;
+  font-size: calc(0.8125rem + 2pt);
   font-weight: 300;
   letter-spacing: 2px;
   opacity: 0.85;
@@ -516,6 +538,14 @@ a {
 
 .hero__venue {
   margin-top: 0.25rem;
+}
+
+/* 좁은 화면(360px 등)에서 날짜가 두 줄로 넘어가지 않도록 자간만 축소 */
+@media (max-width: 374px) {
+  .hero__date,
+  .hero__venue {
+    letter-spacing: 0.5px;
+  }
 }
 
 /* ─── Countdown ─── */
@@ -595,7 +625,7 @@ a {
 }
 
 .greeting__parents {
-  font-size: 0.875rem;
+  font-size: 1rem;
   font-weight: 300;
   line-height: 2.2;
   color: var(--color-text);
@@ -721,17 +751,9 @@ a {
 .location__venue {
   font-size: 1.0625rem;
   font-weight: 500;
-  margin-bottom: 0.25rem;
+  margin-bottom: var(--spacing-xs);
   letter-spacing: 1px;
   color: var(--color-forest);
-}
-
-.location__hall {
-  font-family: var(--font-sans);
-  font-size: 0.875rem;
-  font-weight: 300;
-  color: var(--color-text-light);
-  margin-bottom: var(--spacing-xs);
 }
 
 .location__address {
@@ -766,6 +788,7 @@ a {
   width: 100%;
   height: auto;
   background: #fffef6;
+  cursor: zoom-in;
 }
 
 /* ─── Transport / Parking ─── */
@@ -1291,7 +1314,7 @@ a {
   }
 
   .hero {
-    min-height: 100vh;
+    --hero-w: 480px;
   }
 
   .section__inner {
