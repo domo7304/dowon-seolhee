@@ -2,9 +2,9 @@
  * 이도원 ♥ 김설희 모바일 청첩장 설정 (nature-green 템플릿 기반)
  *
  * 이미지는 아래 폴더에 순번 파일명으로 넣으면 자동 감지됩니다.
- *   images/hero/1.jpg      - 메인 사진 (현재: 커플 일러스트 임시 사용)
+ *   images/hero/1.jpg      - 메인 사진 (원본: JIN06747.jpg, 1200x1800)
  *   images/story/1.jpg ... - 스토리 사진 (sections.story 가 true 일 때만 표시)
- *   images/gallery/1.jpg ... - 갤러리 사진 (사진이 없으면 섹션 자동 숨김)
+ *   images/gallery/1.jpg ... - 갤러리 원본(긴 변 1600px), gallery/thumb/N.jpg 썸네일(짧은 변 480px) 함께 필요 (없으면 섹션 자동 숨김)
  *   images/location/1.jpg  - 약도
  *   images/location/parking.jpg - 주차장 안내도
  *   images/og/1.jpg        - 카카오톡 공유 썸네일 (index.html 의 og 태그도 함께 확인)

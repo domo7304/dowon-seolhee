@@ -496,12 +496,14 @@
       return;
     }
 
+    const fullImages = galleryImages.map(src => src.replace('/thumb/', '/'));
+
     galleryImages.forEach((src, i) => {
       const div = document.createElement('div');
       div.className = 'gallery__item animate-item';
       div.setAttribute('data-animate', 'scale-in');
       div.innerHTML = `<img src="${src}" alt="갤러리 사진 ${i + 1}" loading="lazy">`;
-      div.addEventListener('click', () => openPhotoModal(galleryImages, i));
+      div.addEventListener('click', () => openPhotoModal(fullImages, i));
       grid.appendChild(div);
     });
   }
@@ -852,7 +854,8 @@
     // Auto-detect story and gallery images in parallel
     const [storyImages, galleryImages] = await Promise.all([
       loadImagesFromFolder('story'),
-      loadImagesFromFolder('gallery')
+      // 썸네일(images/gallery/thumb/N.jpg)로 개수를 감지하고, 원본(images/gallery/N.jpg)은 확대 시에만 로드
+      loadImagesFromFolder('gallery/thumb')
     ]);
 
     // Render sections with discovered images
