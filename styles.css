@@ -924,18 +924,11 @@ a {
 .transport__list li {
   position: relative;
   padding-left: 1rem;
-  white-space: pre-line; /* config 의 \n 줄바꿈 반영 */
-  text-wrap: pretty;     /* 지원 브라우저에서 마지막 줄에 단어 하나만 남는 것 방지 */
   font-size: 0.875rem;
   font-weight: 300;
   line-height: 1.8;
   color: var(--color-text-light);
-  word-break: keep-all;
-}
-
-/* 문장 끝 괄호 설명은 항상 다음 줄에 */
-.transport__note {
-  display: block;
+  word-break: break-all; /* 한 줄을 끝까지 채우고 넘치는 글자부터 다음 줄로 (단어 중간 줄바꿈 허용) */
 }
 
 .transport__list li + li {
@@ -1062,9 +1055,9 @@ a {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: 2.6em;
-  height: 2.6em;
-  transform: translate(-50%, -46%);
+  width: 3.4em;
+  height: 3.4em;
+  transform: translate(-50%, -45%);
   z-index: -1;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%238B9E7E' d='M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
